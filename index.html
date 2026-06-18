@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重庆市2026年初中学业考试成绩线上查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+            background: #ffffff;
+            color: #000000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 20px 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* 标题区域 - 紫色渐变保留 */
+        .main-title {
+            text-align: center;
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            background: linear-gradient(135deg, #5b1a8c 0%, #7b2ff7 40%, #a855f7 70%, #6d28d9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .sub-title {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #000000;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            margin-bottom: 30px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #cccccc;
+        }
+
+        /* 表单区域 */
+        .form-area {
+            display: block;
+        }
+
+        .form-area.hidden {
+            display: none;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.93rem;
+            color: #000000;
+            letter-spacing: 0.02em;
+        }
+
+        .input-group label .required-star {
+            color: #c0392b;
+            margin-left: 2px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid #333333;
+            border-radius: 6px;
+            font-size: 1rem;
+            letter-spacing: 0.03em;
+            transition: 0.2s ease;
+            background: #ffffff;
+            color: #000000;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            border-color: #000000;
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .input-group input::placeholder {
+            color: #999999;
+        }
+
+        .input-group .hint-text {
+            font-size: 0.78rem;
+            color: #555555;
+            margin-top: 4px;
+        }
+
+        .btn-query {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #ffffff;
+            background: linear-gradient(135deg, #6d28d9 0%, #7b2ff7 30%, #9b4dff 60%, #7b2ff7 100%);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            margin-top: 6px;
+        }
+
+        .btn-query:hover {
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+            transform: translateY(-1px);
+            background-position: 100% 0%;
+        }
+
+        .btn-query:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+            transition: 0.1s ease;
+        }
+
+        .btn-query:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+            filter: grayscale(20%);
+        }
+
+        .error-msg {
+            text-align: center;
+            color: #c0392b;
+            font-weight: 600;
+            font-size: 0.93rem;
+            margin-top: 12px;
+            min-height: 22px;
+            letter-spacing: 0.02em;
+        }
+
+        .error-msg.shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-6px);
+            }
+            40% {
+                transform: translateX(6px);
+            }
+            60% {
+                transform: translateX(-5px);
+            }
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        /* 加载区域 */
+        .loading-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            gap: 20px;
+        }
+
+        .loading-area.visible {
+            display: flex;
+        }
+
+        .spinner-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 4px solid #e0e0e0;
+            border-top-color: #5b1a8c;
+            border-right-color: #7b2ff7;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            color: #000000;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            font-size: 0.95rem;
+        }
+
+        /* 结果区域 */
+        .result-area {
+            display: none;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .result-area.visible {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-section {
+            margin-bottom: 28px;
+        }
+
+        /* 紫色渐变标签 - 保留 */
+        .gradient-label {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            background: linear-gradient(135deg, #5b1a8c 0%, #7b2ff7 45%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        /* 身份信息 */
+        .info-block {
+            font-size: 0.95rem;
+            line-height: 2;
+            color: #000000;
+            letter-spacing: 0.02em;
+            padding: 4px 0;
+        }
+
+        .info-block .info-key {
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .info-block .info-val {
+            font-weight: 500;
+            color: #000000;
+            margin-right: 15px;
+        }
+
+        /* 成绩表格 - 简洁黑色边框 */
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.94rem;
+            letter-spacing: 0.02em;
+            background: #ffffff;
+            margin-top: 8px;
+            border: 2px solid #000000;
+        }
+
+        .score-table thead th {
+            background: #f5f5f5;
+            color: #000000;
+            font-weight: 700;
+            padding: 11px 14px;
+            text-align: center;
+            border: 1px solid #000000;
+            letter-spacing: 0.04em;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .score-table tbody td {
+            padding: 10px 14px;
+            text-align: center;
+            border: 1px solid #000000;
+            font-weight: 500;
+            color: #000000;
+        }
+
+        .score-table tbody tr.total-row td {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #000000;
+            background: #f9f9f9;
+            border: 1px solid #000000;
+            letter-spacing: 0.04em;
+        }
+
+        .score-table .subject-col {
+            text-align: left;
+            padding-left: 18px;
+            font-weight: 500;
+            color: #000000;
+        }
+
+        .score-table .score-col {
+            text-align: center;
+            font-weight: 600;
+            color: #000000;
+            letter-spacing: 0.04em;
+        }
+
+        .score-table .full-mark {
+            font-weight: 400;
+            font-size: 0.78rem;
+            color: #555555;
+            margin-left: 2px;
+        }
+
+        /* 志愿信息 */
+        .volunteer-text {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: #000000;
+        }
+
+        .volunteer-school {
+            display: inline-block;
+            color: #000000;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            font-size: 0.96rem;
+            margin-left: 6px;
+        }
+
+        .volunteer-school.default {
+            color: #555555;
+            font-weight: 500;
+        }
+
+        /* 底部 */
+        .footer-official {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #000000;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #cccccc;
+            letter-spacing: 0.03em;
+            font-weight: 500;
+        }
+
+        /* 响应式 */
+        @media (max-width: 500px) {
+            body {
+                padding: 20px 16px 40px;
+            }
+
+            .main-title {
+                font-size: 1.3rem;
+            }
+
+            .sub-title {
+                font-size: 0.85rem;
+                margin-bottom: 22px;
+                padding-bottom: 14px;
+            }
+
+            .btn-query {
+                font-size: 1rem;
+                padding: 13px 16px;
+            }
+
+            .score-table {
+                font-size: 0.82rem;
+            }
+
+            .score-table thead th,
+            .score-table tbody td {
+                padding: 8px 7px;
+            }
+
+            .info-block {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 标题 -->
+        <h1 class="main-title">重庆市2026年初中学业考试成绩线上查询系统</h1>
+        <p class="sub-title">查询时间：2026年6月19日12:00开放查询</p>
+
+        <!-- 表单区域 -->
+        <div class="form-area" id="formArea">
+            <div class="input-group">
+                <label for="inputName">姓名<span class="required-star">*</span></label>
+                <input type="text" id="inputName" placeholder="请输入考生姓名" autocomplete="off" maxlength="30">
+            </div>
+            <div class="input-group">
+                <label for="inputIdCard">身份证号<span class="required-star">*</span></label>
+                <input type="text" id="inputIdCard" placeholder="请输入身份证号码" autocomplete="off" maxlength="18" inputmode="numeric">
+                <p class="hint-text">请输入正确的身份证号码</p>
+            </div>
+            <div class="input-group">
+                <label for="inputExamNo">准考证号<span class="required-star">*</span></label>
+                <input type="text" id="inputExamNo" placeholder="请输入准考证号" autocomplete="off" maxlength="10" inputmode="numeric">
+                <p class="hint-text">准考证号</p>
+            </div>
+            <button class="btn-query" id="btnQuery" onclick="handleQuery()">开始查询</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+
+        <!-- 加载动画区域 -->
+        <div class="loading-area" id="loadingArea">
+            <div class="spinner-circle"></div>
+            <p class="loading-text">正在查询中，请耐心等待…</p>
+        </div>
+
+        <!-- 查询结果区域 -->
+        <div class="result-area" id="resultArea">
+            <div class="result-section">
+                <span class="gradient-label">身份信息</span><br>
+                <div class="info-block">
+                    <span class="info-key">姓名：</span><span class="info-val" id="resName">—</span><br>
+                    <span class="info-key">准考证号：</span><span class="info-val" id="resExamNo">—</span><br>
+                    <span class="info-key">身份证号：</span><span class="info-val" id="resIdCard">—</span>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <span class="gradient-label">成绩查询结果</span>
+                <table class="score-table">
+                    <thead>
+                        <tr>
+                            <th>科目</th>
+                            <th>成绩</th>
+                            <th>满分</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoreTableBody">
+                        <!-- 动态填充 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="result-section">
+                <span class="gradient-label">志愿信息</span>
+                <div>
+                    <span class="volunteer-text">志愿：</span>
+                    <span class="volunteer-school" id="resVolunteer">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部官方信息 -->
+        <div class="footer-official">重庆市初中考试办公室组织</div>
+    </div>
+
+    <script>
+        (function() {
+            const SPECIFIC_STUDENTS = {
+                '程江湖': { school: '云阳县双江中学', excellent: true },
+                '张明琪': { school: '云阳县双江中学', excellent: true },
+                '陈静怡': { school: '云阳县双江中学', excellent: true },
+                '卢远滔': { school: '云阳县双江中学', excellent: true },
+                '汪秀霞': { school: '云阳中学', excellent: true },
+            };
+
+            const FULL_MARKS = {
+                '语文': 150,
+                '数学': 150,
+                '英语': 150,
+                '物理': 80,
+                '化学': 70,
+                '道德与法治': 50,
+                '历史': 50,
+                '地理': 25,
+                '生物': 25,
+                '体育': 50,
+            };
+
+            const SUBJECT_ORDER = ['语文', '数学', '英语', '物理', '化学', '道德与法治', '历史', '地理', '生物', '体育'];
+
+            const formArea = document.getElementById('formArea');
+            const loadingArea = document.getElementById('loadingArea');
+            const resultArea = document.getElementById('resultArea');
+            const inputName = document.getElementById('inputName');
+            const inputIdCard = document.getElementById('inputIdCard');
+            const inputExamNo = document.getElementById('inputExamNo');
+            const btnQuery = document.getElementById('btnQuery');
+            const errorMsg = document.getElementById('errorMsg');
+            const resName = document.getElementById('resName');
+            const resExamNo = document.getElementById('resExamNo');
+            const resIdCard = document.getElementById('resIdCard');
+            const scoreTableBody = document.getElementById('scoreTableBody');
+            const resVolunteer = document.getElementById('resVolunteer');
+
+            let isLoading = false;
+
+            function randomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function clamp(val, min, max) {
+                return Math.max(min, Math.min(max, val));
+            }
+
+            function generateScores(isExcellent) {
+                let totalMin = isExcellent ? 615 : 540;
+                let totalMax = 665;
+                let scores = {};
+                let total = 0;
+                let attempts = 0;
+                const maxAttempts = 800;
+
+                do {
+                    if (isExcellent) {
+                        scores['语文'] = randomInt(118, 148);
+                        scores['数学'] = randomInt(118, 148);
+                        scores['英语'] = randomInt(118, 148);
+                        scores['物理'] = randomInt(58, 78);
+                        scores['化学'] = randomInt(50, 68);
+                        scores['道德与法治'] = randomInt(36, 48);
+                        scores['历史'] = randomInt(36, 48);
+                        scores['地理'] = randomInt(17, 24);
+                        scores['生物'] = randomInt(17, 24);
+                        scores['体育'] = randomInt(36, 48);
+                    } else {
+                        scores['语文'] = randomInt(95, 146);
+                        scores['数学'] = randomInt(90, 146);
+                        scores['英语'] = randomInt(90, 146);
+                        scores['物理'] = randomInt(44, 78);
+                        scores['化学'] = randomInt(37, 68);
+                        scores['道德与法治'] = randomInt(27, 48);
+                        scores['历史'] = randomInt(27, 48);
+                        scores['地理'] = randomInt(12, 24);
+                        scores['生物'] = randomInt(12, 24);
+                        scores['体育'] = randomInt(27, 48);
+                    }
+
+                    if (scores['生物'] + scores['地理'] > 50) {
+                        let excess = scores['生物'] + scores['地理'] - 50;
+                        if (scores['生物'] > scores['地理']) {
+                            scores['生物'] = clamp(scores['生物'] - excess, 12, 24);
+                        } else {
+                            scores['地理'] = clamp(scores['地理'] - excess, 12, 24);
+                        }
+                        if (scores['生物'] + scores['地理'] > 50) {
+                            scores['生物'] = Math.min(scores['生物'], 25 - scores['地理']);
+                        }
+                    }
+
+                    if (scores['生物'] + scores['地理'] < 20) {
+                        scores['生物'] = randomInt(12, 20);
+                        scores['地理'] = randomInt(12, 20);
+                    }
+
+                    total = Object.values(scores).reduce((a, b) => a + b, 0);
+                    attempts++;
+                } while ((total < totalMin || total > totalMax) && attempts < maxAttempts);
+
+                if (total < totalMin || total > totalMax) {
+                    let targetTotal = Math.floor((totalMin + totalMax) / 2);
+                    let ratio = targetTotal / total;
+                    for (let subject of SUBJECT_ORDER) {
+                        let adjusted = Math.round(scores[subject] * ratio);
+                        let fm = FULL_MARKS[subject];
+                        adjusted = clamp(adjusted, isExcellent ? (subject === '地理' || subject === '生物' ? 17 : subject ===
+                            '体育' ? 36 : subject === '物理' ? 58 : subject === '化学' ? 50 : subject === '道德与法治' ||
+                            subject === '历史' ? 36 : 118) : (subject === '地理' || subject === '生物' ? 12 : subject ===
+                            '体育' ? 27 : subject === '物理' ? 44 : subject === '化学' ? 37 : subject === '道德与法治' ||
+                            subject === '历史' ? 27 : 90), fm - 1);
+                        scores[subject] = adjusted;
+                    }
+                    total = Object.values(scores).reduce((a, b) => a + b, 0);
+                }
+
+                for (let subject of SUBJECT_ORDER) {
+                    let fm = FULL_MARKS[subject];
+                    if (scores[subject] >= fm) scores[subject] = fm - 1;
+                    if (scores[subject] <= 0) scores[subject] = Math.max(1, Math.floor(fm * 0.3));
+                }
+                total = Object.values(scores).reduce((a, b) => a + b, 0);
+                total = clamp(total, totalMin, totalMax);
+                let recalcTotal = Object.values(scores).reduce((a, b) => a + b, 0);
+                let diff = total - recalcTotal;
+                if (diff !== 0 && scores['语文'] + diff >= 90 && scores['语文'] + diff <= 148) {
+                    scores['语文'] += diff;
+                    scores['语文'] = clamp(scores['语文'], 90, 148);
+                }
+                total = Object.values(scores).reduce((a, b) => a + b, 0);
+                total = clamp(total, totalMin, totalMax);
+                return { scores, total };
+            }
+
+            function validateInputs(name, idCard, examNo) {
+                if (!name || name.trim() === '') return '姓名不能为空，请填写考生姓名';
+                if (!/^\d{18}$/.test(idCard)) return '身份证号格式错误，请输入18位数字';
+                if (!/^631\d{7}$/.test(examNo)) return '准考证号格式错误，请输入631开头的10位数字';
+                return null;
+            }
+
+            window.handleQuery = function() {
+                if (isLoading) return;
+                const name = inputName.value.trim();
+                const idCard = inputIdCard.value.trim();
+                const examNo = inputExamNo.value.trim();
+
+                resultArea.classList.remove('visible');
+                errorMsg.textContent = '';
+                errorMsg.classList.remove('shake');
+
+                const validationError = validateInputs(name, idCard, examNo);
+                if (validationError) {
+                    errorMsg.textContent = validationError;
+                    errorMsg.classList.add('shake');
+                    void errorMsg.offsetWidth;
+                    errorMsg.classList.remove('shake');
+                    void errorMsg.offsetWidth;
+                    errorMsg.classList.add('shake');
+                    return;
+                }
+
+                isLoading = true;
+                btnQuery.disabled = true;
+                formArea.classList.add('hidden');
+                loadingArea.classList.add('visible');
+                resultArea.classList.remove('visible');
+                errorMsg.textContent = '';
+
+                const loadDuration = Math.floor(Math.random() * 9000) + 1000;
+
+                setTimeout(() => {
+                    const studentInfo = SPECIFIC_STUDENTS[name];
+                    const isExcellent = studentInfo ? studentInfo.excellent : false;
+                    const volunteerSchool = studentInfo ? studentInfo.school : '暂无志愿填报信息';
+
+                    const { scores, total } = generateScores(isExcellent);
+
+                    resName.textContent = name;
+                    resExamNo.textContent = examNo;
+                    resIdCard.textContent = idCard;
+
+                    let tableRows = '';
+                    for (let subject of SUBJECT_ORDER) {
+                        const score = scores[subject];
+                        const fullMark = FULL_MARKS[subject];
+                        tableRows += `
+                                    <tr>
+                                        <td class="subject-col">${subject}</td>
+                                        <td class="score-col">${score}</td>
+                                        <td><span class="full-mark">${fullMark}分</span></td>
+                                    </tr>`;
+                    }
+                    const grandTotalFull = Object.values(FULL_MARKS).reduce((a, b) => a + b, 0);
+                    tableRows += `
+                                <tr class="total-row">
+                                    <td class="subject-col" style="font-weight:700;">总分</td>
+                                    <td class="score-col" style="font-weight:700;font-size:1.05rem;">${total}</td>
+                                    <td><span class="full-mark">${grandTotalFull}分</span></td>
+                                </tr>`;
+                    scoreTableBody.innerHTML = tableRows;
+
+                    resVolunteer.textContent = volunteerSchool;
+                    resVolunteer.className = 'volunteer-school' + (volunteerSchool === '暂无志愿填报信息' ? ' default' : '');
+
+                    loadingArea.classList.remove('visible');
+                    resultArea.classList.add('visible');
+                    resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    btnQuery.disabled = false;
+                    isLoading = false;
+                }, loadDuration);
+            };
+
+            [inputName, inputIdCard, inputExamNo].forEach(el => {
+                el.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleQuery();
+                    }
+                });
+                el.addEventListener('input', function() {
+                    if (errorMsg.textContent) {
+                        errorMsg.textContent = '';
+                        errorMsg.classList.remove('shake');
+                    }
+                });
+            });
+
+            [inputIdCard, inputExamNo].forEach(el => {
+                el.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^\d]/g, '');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
